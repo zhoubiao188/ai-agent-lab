@@ -10,6 +10,7 @@
 | Day 04 | [`day04-tool-reliability`](./day04-tool-reliability) | 工具调用可靠性:参数自纠正 + 超时重试 + 依赖并行 + 熔断降级 + 故障注入 | Spring Boot 3.3 · Spring Cloud Gateway · JSON Schema · Vue 3 · React 18 |
 | Day 05 | [`day05-multi-agent`](./day05-multi-agent) | 多 Agent 协作:计划契约 + 静态校验 + 意图覆盖 + Critic 复核 + 一次重规划 | Spring Boot 3.3 · Spring Cloud Gateway · DAG 计划 · Vue 3 · React 18 |
 | Day 06 | [`day06-observability`](./day06-observability) | 可观测与成本:20 个决策点台账 + 六信号嫌疑排序 + 尾部采样 + 200 条故障注入评测 | Spring Boot 3.3 · Micrometer · 虚拟时钟 · Vue 3 · React 18 |
+| Day 07 | [`day07-guardrails`](./day07-guardrails) | 高风险工具闸门:风险分级 + 挂起审批 + 职责分离 + 参数绑定 + 注入防御 + 哈希链审计 | Spring Boot 3.3 · Spring Cloud Gateway · SSE · Vue 3 · React 18 |
 
 ## 为什么不用现成框架
 
@@ -194,6 +195,35 @@ cd web-vue && npm i && npm run dev                        # :5173(Vue)
 cd web-react && npm i && npm run dev                      # :5174(React)
 ```
 
+### Day 07 · guardrails
+
+```
+工具调用 ──▶ 策略(P0~P6) ──┬─ ALLOW ──────────────▶ 执行
+                            ├─ REQUIRE_APPROVAL ──▶ 挂起 + 卡片 ──▶ 人批准 ──▶ 校验参数 hash ──▶ 执行
+                            └─ DENY ──────────────▶ 拒绝
+执行后 ──▶ 返回值按不可信内容检测 ──▶ 中性化 + 边界标记 ──▶ 污染标记升级后续调用为审批
+全程 ──▶ 哈希链审计(POLICY / APPROVAL / EXECUTE / ARGS_MISMATCH)
+```
+
+- 三类结论而不是两类:少了 DENY,审批队列会被绝不该发生的调用淹没;少了 APPROVE,Agent 只能查东西
+- 卡片回答"后果"不是"参数":金额、订单实付、差额、收款账号变更,该标红的标红
+- 挂起用 `wait` 不用轮询;超时落 EXPIRED 并按拒绝处理 —— "超时放行"是这类系统最常见的事故源
+- 职责分离(发起人不能批自己,409)+ 参数绑定(审批后改参数,hash 对不上就拒绝)
+- 工具返回值一律不可信:六类痕迹检测、先剥隐形字符再匹配、逐行中性化、`<<UNTRUSTED>>` 边界
+- 注入检出 150/150,直接拦截 64.7%(其余转人工),正常内容 150 条误报 0
+- 100 个业务场景 × 5 种配置:坏结果落地 75 → 75 → 50 → 25 → 0;"审批自动通过"和"没有闸门"一样差
+- 正常小额自动放行率始终 100% —— 闸门能不能长期活下去看的是这个数
+- 37 个测试:金额解析、单笔/累计顺序、自审拒绝、超时过期、TOCTOU、哈希链篡改、端到端审批流
+
+```bash
+cd day07-guardrails
+mvn -q -DskipTests package
+java -jar agent-service/target/agent-service-1.0.0.jar   # :8081
+java -jar gateway/target/gateway-1.0.0.jar               # :8080
+cd web-vue && npm i && npm run dev                        # :5173(Vue)
+cd web-react && npm i && npm run dev                      # :5174(React)
+```
+
 ## 路线图
 - [x] Day 01 Agent 编排核心 + SSE + 双前端
 - [x] Day 02 会话持久化:Redis 记忆 + 摘要压缩 + 归档召回,支撑 50 轮长对话
@@ -201,6 +231,7 @@ cd web-react && npm i && npm run dev                      # :5174(React)
 - [x] Day 04 工具调用可靠性:并行、超时重试、参数自纠正、故障注入
 - [x] Day 05 多 Agent 协作:计划契约、意图覆盖、Critic 复核与重规划
 - [x] Day 06 可观测与成本:决策台账、Span 树、六信号嫌疑排序、200 条故障注入评测
+- [x] Day 07 高风险工具闸门:风险分级、挂起审批、职责分离、参数绑定、注入防御、哈希链审计
 
 ## License
 
