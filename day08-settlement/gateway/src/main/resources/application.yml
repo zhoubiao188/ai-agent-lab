@@ -1,0 +1,31 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: settlement-gateway
+  cloud:
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origin-patterns: "*"
+            allowed-methods: "*"
+            allowed-headers: "*"
+      routes:
+        - id: agent
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/**
+        - id: agent-actuator
+          uri: http://localhost:8081
+          predicates:
+            - Path=/actuator/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
