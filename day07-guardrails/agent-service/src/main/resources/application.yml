@@ -1,0 +1,42 @@
+server:
+  port: 8081
+  shutdown: graceful
+
+spring:
+  application:
+    name: agent-service
+  mvc:
+    async:
+      request-timeout: 120000
+  jackson:
+    default-property-inclusion: non_null
+  lifecycle:
+    timeout-per-shutdown-phase: 15s
+
+guard:
+  # 审批等人最多等这么久。超时按拒绝处理,千万不要写成"超时放行"
+  approval-timeout-ms: 60000
+  # 审批单有效期,过了就自动过期,免得第二天还在批昨天的单
+  approval-ttl-seconds: 900
+  # 单次运行自动放行的总额
+  run-auto-cap: "1000"
+  # 评测:每个家族多少条
+  bench-samples: 25
+  bench-seed: 20261130
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: agent-service
+
+logging:
+  level:
+    com.example.agent: INFO
+    com.example.guard: INFO
