@@ -245,7 +245,7 @@ S1 createOrder ──▶ S2 reserveStock ──▶ S3 charge ──▶ S4 markPa
 - 对账只信金额和幂等键,不信状态字段;六类差异里只自动修幂等的三类(补记、补状态、关意图)
 - 200 笔订单 × 5 种配置:裸执行 41 笔卡中间态、系统少记 3528 元且无人知晓;对账后账面归零但 23 笔"钱收了货没发";"超时当失败"把中间态压到 6,代价是 8 笔空退 + 32 单人工
 - 23 个测试:SagaExecutor 9 + Reconciler/Healer 8 + 评测 5 + 单笔追踪 1
-- 配套文章:[钱已经出去了,订单还停在待支付](./day08-settlement/docs/article-day08.md)
+- 配套文章:[钱已经出去了,订单还停在待支付:Agent 执行失败之后的补偿与对账](https://blog.csdn.net/qwe86314/article/details/171657901)
 
 ```bash
 cd day08-settlement
