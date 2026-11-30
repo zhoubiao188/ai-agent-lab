@@ -11,6 +11,7 @@
 | Day 05 | [`day05-multi-agent`](./day05-multi-agent) | 多 Agent 协作:计划契约 + 静态校验 + 意图覆盖 + Critic 复核 + 一次重规划 | Spring Boot 3.3 · Spring Cloud Gateway · DAG 计划 · Vue 3 · React 18 |
 | Day 06 | [`day06-observability`](./day06-observability) | 可观测与成本:20 个决策点台账 + 六信号嫌疑排序 + 尾部采样 + 200 条故障注入评测 | Spring Boot 3.3 · Micrometer · 虚拟时钟 · Vue 3 · React 18 |
 | Day 07 | [`day07-guardrails`](./day07-guardrails) | 高风险工具闸门:风险分级 + 挂起审批 + 职责分离 + 参数绑定 + 注入防御 + 哈希链审计 | Spring Boot 3.3 · Spring Cloud Gateway · SSE · Vue 3 · React 18 |
+| Day 08 | [`day08-settlement`](./day08-settlement) | 写操作的一致性:逆序补偿 + 不可逆边界 + 写前意图 + 六类对账差异 + 自愈与死信 | Spring Boot 3.3 · Spring Cloud Gateway · Saga · Vue 3 · React 18 |
 
 ## 为什么不用现成框架
 
@@ -225,6 +226,37 @@ cd web-vue && npm i && npm run dev                        # :5173(Vue)
 cd web-react && npm i && npm run dev                      # :5174(React)
 ```
 
+### Day 08 · settlement
+
+```
+S1 createOrder ──▶ S2 reserveStock ──▶ S3 charge ──▶ S4 markPaid ──▶ S5 ship ──▶ S6 notify
+   可补偿            可补偿             可补偿         可补偿        不可逆      不可逆
+                                                                    └─ 补偿边界
+
+失败 ──┬─ FAILED ────────────▶ 逆序补偿 ──▶ 补偿失败 ──▶ 死信 + 人工
+       └─ UNCERTAIN(超时) ───▶ 挂起,交对账 ──▶ 补记 / 补状态 / 关意图
+全程 ──▶ 追加日志(INTENT → 结果),只追加不修改
+```
+
+- 失败分三种不是两种:`SUCCEEDED / FAILED / UNCERTAIN`,超时不是失败,当失败处理会凭空退钱
+- 补偿是"再发一个反向业务请求",不是 rollback:有自己的幂等键(`sagaId:cmp:stepId:hash(args)`)、自己的失败模式、自己的审计
+- 不可逆步骤是补偿边界:一旦成功,它和它之前的一律不动,直接进人工;所以不可逆动作必须排在最后
+- 写前意图:先记"我要做什么"再调用,崩溃点从"什么都没记"变成"有意图没结论",对账可以补
+- 对账只信金额和幂等键,不信状态字段;六类差异里只自动修幂等的三类(补记、补状态、关意图)
+- 200 笔订单 × 5 种配置:裸执行 41 笔卡中间态、系统少记 3528 元且无人知晓;对账后账面归零但 23 笔"钱收了货没发";"超时当失败"把中间态压到 6,代价是 8 笔空退 + 32 单人工
+- 23 个测试:SagaExecutor 9 + Reconciler/Healer 8 + 评测 5 + 单笔追踪 1
+- 配套文章:[钱已经出去了,订单还停在待支付](./day08-settlement/docs/article-day08.md)
+
+```bash
+cd day08-settlement
+mvn test                                                 # 23 个用例,含 200×5 评测
+mvn -q -DskipTests package
+java -jar agent-service/target/agent-service-1.0.0.jar   # :8081
+java -jar gateway/target/gateway-1.0.0.jar               # :8080
+cd web-vue && npm i && npm run dev                       # :5173(Vue)
+cd web-react && npm i && npm run dev                     # :5174(React)
+```
+
 ## 路线图
 - [x] Day 01 Agent 编排核心 + SSE + 双前端
 - [x] Day 02 会话持久化:Redis 记忆 + 摘要压缩 + 归档召回,支撑 50 轮长对话
@@ -233,6 +265,7 @@ cd web-react && npm i && npm run dev                      # :5174(React)
 - [x] Day 05 多 Agent 协作:计划契约、意图覆盖、Critic 复核与重规划
 - [x] Day 06 可观测与成本:决策台账、Span 树、六信号嫌疑排序、200 条故障注入评测
 - [x] Day 07 高风险工具闸门:风险分级、挂起审批、职责分离、参数绑定、注入防御、哈希链审计
+- [x] Day 08 写操作一致性:逆序补偿、不可逆边界、写前意图、对账自愈与死信
 
 ## License
 
