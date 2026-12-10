@@ -13,6 +13,7 @@
 | Day 07 | [`day07-guardrails`](./day07-guardrails) | 高风险工具闸门:风险分级 + 挂起审批 + 职责分离 + 参数绑定 + 注入防御 + 哈希链审计 | Spring Boot 3.3 · Spring Cloud Gateway · SSE · Vue 3 · React 18 |
 | Day 08 | [`day08-settlement`](./day08-settlement) | 写操作的一致性:逆序补偿 + 不可逆边界 + 写前意图 + 六类对账差异 + 自愈与死信 | Spring Boot 3.3 · Spring Cloud Gateway · Saga · Vue 3 · React 18 |
 | Day 09 | [`day09-db-idempotency`](./day09-db-idempotency) | 数据库层幂等:唯一索引抢占 + 状态机 CAS + 结果持久化 + `applied` 语义 | Spring Boot 3.3 · Spring Cloud Gateway · H2 · Vue 3 · React 18 |
+| Day 10 | [`day10-idem-lifecycle`](./day10-idem-lifecycle) | 幂等键的生命周期:四种生成点 + 热/冷/账本三层保留 + 三种 TTL 错法量化 | Spring Boot 3.3 · Spring Cloud Gateway · H2 · 虚拟时钟 · Vue 3 · React 18 |
 
 ## 为什么不用现成框架
 
@@ -284,6 +285,32 @@ cd web-vue && npm i && npm run dev                        # :5173(Vue)
 cd web-react && npm i && npm run dev                      # :5174(React)
 ```
 
+### Day 10 · idem-lifecycle
+
+```
+幂等键的三个独立问题
+  ① 何时生成 ──▶ 客户端UUID / 服务端建单 / 内容哈希 / Agent步骤   寿命 = 生成它的对象的寿命
+  ② 存在哪   ──▶ 同库不同事务 + 唯一索引 + 超时回收                与副作用同源
+  ③ 何时能删 ──▶ 热 24h ─▶ 冷 90d ─▶ 账本永久                      三个尺度,不是三个 if
+```
+
+- 键的寿命等于生成点的寿命:客户端 UUID 只输给"客户端重建意图";服务端建单派生会被 Agent 重规划带走;内容哈希一笔不多扣却误杀 20% 真实复购;`taskId:stepId` 在重规划时 60/60 全崩
+- 24 小时 TTL 在秒级重试上零重复,在离线队列(50h)和跨天批处理(7d)上各漏 48 笔,且全部返回 200
+- 硬删换归档:同样 24h 热窗口,L4/L5 在三条重试曲线上的重复扣款都是 1.00 之外的 0;冷表 37 天留存 120 行/120 单
+- 归档的响应会漂移(144~150 单拿不到原 chargeId):没重复扣款 ≠ 幂等,重放必须字节一致或显式降级
+- 账本唯一索引能把重复钱打到 0,但 48 单停在"钱出去了、单还是 CREATED":幂等只防第二次伤害,不负责完成第一次
+- 12 个用例:抢占前先查冷表(否则归档白做)、清扫幂等、卡死 IN_FLIGHT 只回收超时的、4xx 释放键、5xx 保留键、内容键误杀复购
+
+```bash
+cd day10-idem-lifecycle
+mvn -pl life-core test                                    # 12 个用例,含 18 组评测
+mvn -q -DskipTests package
+java -jar agent-service/target/agent-service-1.0.0.jar    # :8081
+java -jar gateway/target/gateway-1.0.0.jar                # :8080(写操作缺 X-Idem-Key 直接 400)
+cd web-vue && npm run dev                                 # :5173(Vue,可手动把时钟推过 24 小时)
+cd web-react && npm run dev                               # :5174(React)
+```
+
 ## 路线图
 - [x] Day 01 Agent 编排核心 + SSE + 双前端
 - [x] Day 02 会话持久化:Redis 记忆 + 摘要压缩 + 归档召回,支撑 50 轮长对话
@@ -294,6 +321,8 @@ cd web-react && npm i && npm run dev                      # :5174(React)
 - [x] Day 07 高风险工具闸门:风险分级、挂起审批、职责分离、参数绑定、注入防御、哈希链审计
 - [x] Day 08 写操作一致性:逆序补偿、不可逆边界、写前意图、对账自愈与死信
 - [x] Day 09 数据库层幂等:唯一索引、状态机 CAS、结果持久化与 `applied` 语义
+- [x] Day 10 幂等键生命周期:四种生成点、热/冷/账本三层保留、24h TTL 的量化反驳
+- [ ] Day 11 中间态补偿:扫账本补订单、三次失败后的死信与人工队列
 
 ## License
 

@@ -1,0 +1,12 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: idem-lifecycle-service
+  jackson:
+    default-property-inclusion: non_null
+
+logging:
+  level:
+    com.example: info
