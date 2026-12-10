@@ -1,0 +1,26 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: idem-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: idem-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/**
+          filters:
+            # 幂等键是业务语义,不能靠超时时间猜;这里只做透传,不做任何加工
+            - AddRequestHeader=X-Gateway, idem
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
