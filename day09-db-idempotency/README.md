@@ -94,7 +94,7 @@ web-react/        React 18 + TS,5174
 
 ## 文章
 
-[幂等不是 if 判断,是数据库的约束](https://blog.csdn.net/qwe86314) (发布后替换直链)
+[幂等不是 if 判断,是数据库的约束](https://blog.csdn.net/qwe86314/article/details/172166879)
 
 ## 系列
 

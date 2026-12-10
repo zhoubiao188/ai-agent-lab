@@ -12,6 +12,7 @@
 | Day 06 | [`day06-observability`](./day06-observability) | 可观测与成本:20 个决策点台账 + 六信号嫌疑排序 + 尾部采样 + 200 条故障注入评测 | Spring Boot 3.3 · Micrometer · 虚拟时钟 · Vue 3 · React 18 |
 | Day 07 | [`day07-guardrails`](./day07-guardrails) | 高风险工具闸门:风险分级 + 挂起审批 + 职责分离 + 参数绑定 + 注入防御 + 哈希链审计 | Spring Boot 3.3 · Spring Cloud Gateway · SSE · Vue 3 · React 18 |
 | Day 08 | [`day08-settlement`](./day08-settlement) | 写操作的一致性:逆序补偿 + 不可逆边界 + 写前意图 + 六类对账差异 + 自愈与死信 | Spring Boot 3.3 · Spring Cloud Gateway · Saga · Vue 3 · React 18 |
+| Day 09 | [`day09-db-idempotency`](./day09-db-idempotency) | 数据库层幂等:唯一索引抢占 + 状态机 CAS + 结果持久化 + `applied` 语义 | Spring Boot 3.3 · Spring Cloud Gateway · H2 · Vue 3 · React 18 |
 
 ## 为什么不用现成框架
 
@@ -257,6 +258,32 @@ cd web-vue && npm i && npm run dev                       # :5173(Vue)
 cd web-react && npm i && npm run dev                     # :5174(React)
 ```
 
+### Day 09 · db-idempotency
+
+```
+idem_record(idem_key PK)  ──▶ 同一个请求     ── 抢占是一条 INSERT,不是 if
+orders.status WHERE status=? ──▶ 同一次跃迁  ── affected=0 就是"不是我干的"
+uk_ledger(order_id,entry)  ──▶ 同一笔钱     ── 前面全烂了也兜得住
+```
+
+- 幂等不在 `if` 里:抢占是一条 `INSERT`,冲突检测的原子性由主键索引给,不是由你的代码给
+- `Claim` 分四种不是两种:`Granted / Replayed / InFlight / Mismatch`;同键不同体必须报错,静默返回旧结果是欺骗
+- `InFlight` 不能直接回 409:等 500ms 拿到结果,12 个并发从"1 个 200 + 11 个 409"变成 12 个 200(11 个重放)
+- 唯一索引挡不住"不同键同一意图":A3 在 S2 剧本里通知条数 12.00,和裸执行一模一样
+- 副作用按 `applied` 触发,不按 200 触发:`applied` 只能来自条件更新的 affected rows
+- 7200 次并发调用(60 单 × 12 线程 × 3 剧本 × 5 配置):账本五档全是 1.00;S3 已取消订单只有 A4 做到 0 错乱,其余四档把 60 张废单全改成已支付且不报错
+- 9 个用例:重放逐字节一致、同键不同体 422、4xx 释放键、5xx 保留键、状态机拒绝跳步、CAS 只赢一次、账本拒第二笔、12 键抢 1 次跃迁
+
+```bash
+cd day09-db-idempotency
+mvn -pl idem-core test                                    # 9 个用例,约 6 秒
+mvn -q -DskipTests package
+java -jar agent-service/target/agent-service-1.0.0.jar    # :8081
+java -jar gateway/target/gateway-1.0.0.jar                # :8080(缺幂等键直接 400)
+cd web-vue && npm i && npm run dev                        # :5173(Vue)
+cd web-react && npm i && npm run dev                      # :5174(React)
+```
+
 ## 路线图
 - [x] Day 01 Agent 编排核心 + SSE + 双前端
 - [x] Day 02 会话持久化:Redis 记忆 + 摘要压缩 + 归档召回,支撑 50 轮长对话
@@ -266,6 +293,7 @@ cd web-react && npm i && npm run dev                     # :5174(React)
 - [x] Day 06 可观测与成本:决策台账、Span 树、六信号嫌疑排序、200 条故障注入评测
 - [x] Day 07 高风险工具闸门:风险分级、挂起审批、职责分离、参数绑定、注入防御、哈希链审计
 - [x] Day 08 写操作一致性:逆序补偿、不可逆边界、写前意图、对账自愈与死信
+- [x] Day 09 数据库层幂等:唯一索引、状态机 CAS、结果持久化与 `applied` 语义
 
 ## License
 
