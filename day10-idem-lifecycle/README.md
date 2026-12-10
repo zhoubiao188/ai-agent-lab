@@ -1,6 +1,9 @@
 # Day 10 · 幂等键的生命周期
 
 > 幂等键什么时候生成、存在哪、什么时候能删 —— 以及为什么"24 小时 TTL"几乎总是错的。
+>
+> 配套文章:[https://blog.csdn.net/qwe86314/article/details/172178386](https://blog.csdn.net/qwe86314/article/details/172178386)
+> 代码:`https://github.com/zhoubiao188/ai-agent-lab/tree/main/day10-idem-lifecycle`
 
 上一期(Day 09)把幂等落到了数据库里。这一期只回答一个被所有人跳过的问题:**这张幂等表什么时候清?**
 

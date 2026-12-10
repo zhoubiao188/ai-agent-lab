@@ -13,7 +13,7 @@
 | Day 07 | [`day07-guardrails`](./day07-guardrails) | 高风险工具闸门:风险分级 + 挂起审批 + 职责分离 + 参数绑定 + 注入防御 + 哈希链审计 | Spring Boot 3.3 · Spring Cloud Gateway · SSE · Vue 3 · React 18 |
 | Day 08 | [`day08-settlement`](./day08-settlement) | 写操作的一致性:逆序补偿 + 不可逆边界 + 写前意图 + 六类对账差异 + 自愈与死信 | Spring Boot 3.3 · Spring Cloud Gateway · Saga · Vue 3 · React 18 |
 | Day 09 | [`day09-db-idempotency`](./day09-db-idempotency) | 数据库层幂等:唯一索引抢占 + 状态机 CAS + 结果持久化 + `applied` 语义 | Spring Boot 3.3 · Spring Cloud Gateway · H2 · Vue 3 · React 18 |
-| Day 10 | [`day10-idem-lifecycle`](./day10-idem-lifecycle) | 幂等键的生命周期:四种生成点 + 热/冷/账本三层保留 + 三种 TTL 错法量化 | Spring Boot 3.3 · Spring Cloud Gateway · H2 · 虚拟时钟 · Vue 3 · React 18 |
+| Day 10 | [`day10-idem-lifecycle`](./day10-idem-lifecycle) | 幂等键的生命周期:四种生成点 + 热/冷/账本三层保留 + 三种 TTL 错法量化 · [文章](https://blog.csdn.net/qwe86314/article/details/172178386) | Spring Boot 3.3 · Spring Cloud Gateway · H2 · 虚拟时钟 · Vue 3 · React 18 |
 
 ## 为什么不用现成框架
 
