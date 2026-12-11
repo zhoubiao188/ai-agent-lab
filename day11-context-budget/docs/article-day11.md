@@ -356,4 +356,6 @@ mvn -o -pl ctx-core test -Dtest=BenchReport -DfailIfNoTests=false
 
 配套代码:`https://github.com/zhoubiao188/ai-agent-lab/tree/main/day11-context-budget`
 
+CSDN 发布:[https://blog.csdn.net/qwe86314/article/details/172245284](https://blog.csdn.net/qwe86314/article/details/172245284)
+
 系列前作:Day 01 Agent 内核 / Day 02 会话记忆 / Day 03 RAG 检索 / Day 04 工具可靠性 / Day 05 多 Agent 协作 / Day 06 可观测 / Day 07 高风险闸门 / Day 08 写操作一致性 / Day 09 数据库幂等 / Day 10 幂等键生命周期。

@@ -2,7 +2,7 @@
 
 > 同一份上下文,七种装配策略,三张实测表。省钱的不是"换个便宜模型",是别把上一轮的话再发一遍。
 >
-> 配套文章:待发布(CSDN)
+> 配套文章:[https://blog.csdn.net/qwe86314/article/details/172245284](https://blog.csdn.net/qwe86314/article/details/172245284)
 > 代码:`https://github.com/zhoubiao188/ai-agent-lab/tree/main/day11-context-budget`
 
 ## 一眼看懂
