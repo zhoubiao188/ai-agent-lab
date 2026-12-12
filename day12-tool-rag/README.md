@@ -3,7 +3,7 @@
 > 240 个工具、29,320 token 的目录,每轮都塞进请求会怎样?把它裁到 8 个,缓存又为什么会崩?
 > 四张表量的是同一件事:工具块在请求的第 0 个字节,换一个工具不是换一句话,是把后面全部作废重读。
 >
-> 配套文章:https://blog.csdn.net/qwe86314
+> 配套文章:https://blog.csdn.net/qwe86314/article/details/172312284
 > 代码:https://github.com/zhoubiao188/ai-agent-lab/tree/main/day12-tool-rag
 
 ## 一眼看懂
