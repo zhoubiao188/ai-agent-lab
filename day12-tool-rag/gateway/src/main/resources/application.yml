@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: toolrag-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: agent
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/**
+
+server:
+  port: 8080
