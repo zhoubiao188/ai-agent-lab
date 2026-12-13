@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: toolver-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: agent
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/**
+
+server:
+  port: 8080
+
+toolver:
+  # 服务端已发布的最高工具版本。网关据此挡掉"配置落后的节点"和"客户端自己编的版本号"。
+  released-version: 60

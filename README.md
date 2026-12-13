@@ -14,6 +14,9 @@
 | Day 08 | [`day08-settlement`](./day08-settlement) | 写操作的一致性:逆序补偿 + 不可逆边界 + 写前意图 + 六类对账差异 + 自愈与死信 | Spring Boot 3.3 · Spring Cloud Gateway · Saga · Vue 3 · React 18 |
 | Day 09 | [`day09-db-idempotency`](./day09-db-idempotency) | 数据库层幂等:唯一索引抢占 + 状态机 CAS + 结果持久化 + `applied` 语义 | Spring Boot 3.3 · Spring Cloud Gateway · H2 · Vue 3 · React 18 |
 | Day 10 | [`day10-idem-lifecycle`](./day10-idem-lifecycle) | 幂等键的生命周期:四种生成点 + 热/冷/账本三层保留 + 三种 TTL 错法量化 · [文章](https://blog.csdn.net/qwe86314/article/details/172178386) | Spring Boot 3.3 · Spring Cloud Gateway · H2 · 虚拟时钟 · Vue 3 · React 18 |
+| Day 11 | [`day11-context-budget`](./day11-context-budget) | 上下文预算:分级淘汰 + 摘要降级 + 稳定前缀缓存 + 模型分级路由 | Spring Boot 3.3 · Spring Cloud Gateway · Vue 3 · React 18 |
+| Day 12 | [`day12-tool-rag`](./day12-tool-rag) | 工具集按需加载:工具 RAG + 缓存友好排序 + 变更闸门 + 核心集回本点 | Spring Boot 3.3 · Spring Cloud Gateway · BM25 · Vue 3 · React 18 |
+| Day 13 | [`day13-tool-versioning`](./day13-tool-versioning) | 工具集版本化:链式前缀指纹 + 会话钉版本 + 冻结点纪律 + 墓碑与灰度 | Spring Boot 3.3 · Spring Cloud Gateway · Vue 3 · React 18 |
 
 ## 为什么不用现成框架
 
@@ -28,6 +31,34 @@ Spring AI / LangChain4j 这类框架把 Agent 抽象得很好,但它们封装掉
 这个系列把这些问题一条条摊开写。先手写一遍,再选框架,才知道框架替你做了什么。
 
 ## 各篇速览
+
+### Day 13 · tool-versioning
+
+```
+会话请求 ──▶ 网关:这个会话钉在哪个版本?(第一次见到就钉住,之后改版本 = 409)
+              │
+              └─▶ agent:按钉住的版本取工具块 → 链式前缀指纹 → 缓存命中判定
+                     ├─ 冻结点(12 个入口,全版本字节相同,所有会话共用)
+                     ├─ 会话子集(20 个,粘性)
+                     └─ 弃用区(要删的先挪到尾部,下一版才真删)
+```
+
+- 60 天 / 每天 10,000 轮 / 6,000 活会话 / 7 种发布策略:63.59 → 21.06 元每千轮
+- 钉版本一步降 62.5%,其余四个开关一分钱不省(它们买的是 0 次 500、9 次发布、9 个版本)
+- 链式指纹:段内容没变、前面变一个字节,它也不可达——这才是前缀缓存的真实语义
+- 14 个用例把每一条结论钉死:`mvn -o -pl toolver-core test`
+
+```bash
+cd day13-tool-versioning
+mvn -o -pl toolver-core test                                  # 四张表 + 14 个用例
+mvn -o -q -DskipTests package
+java -jar agent-service/target/agent-service-1.0.0.jar         # :8081
+java -jar gateway/target/gateway-1.0.0.jar                     # :8080(会话改版本直接 409)
+cd web-vue && npm i && npm run dev                             # :5173(四张表 + 前缀查看器)
+cd web-react && npm i && npm run dev                           # :5174
+```
+
+## 各篇速览(续)
 
 ### Day 01 · agent-core
 
@@ -323,7 +354,8 @@ cd web-react && npm run dev                               # :5174(React)
 - [x] Day 09 数据库层幂等:唯一索引、状态机 CAS、结果持久化与 `applied` 语义
 - [x] Day 10 幂等键生命周期:四种生成点、热/冷/账本三层保留、24h TTL 的量化反驳
 - [x] Day 11 上下文预算:分级淘汰、稳定前缀缓存、模型分级路由(实测成本降到全大模型的 21%)
-- [ ] Day 12 工具集按需加载:工具 RAG、选错代价、工具集变化如何不破缓存
+- [x] Day 12 工具集按需加载:工具 RAG、选错代价、工具集变化如何不破缓存
+- [x] Day 13 工具集版本化:链式前缀指纹、钉版本、冻结点、墓碑与灰度
 
 ## License
 
