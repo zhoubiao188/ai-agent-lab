@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: lifecycle-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: agent
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/**
+
+server:
+  port: 8080
+
+lifecycle:
+  # 回收三件套:引用归零后的宽限期、新版本发布后的回滚保护窗口、会话租约时长
+  grace-hours: 24
+  rollback-hours: 24
+  lease-hours: 24
+  # 启动时预发布的版本号(虚拟时钟从 0 起)
+  initial-version: 1

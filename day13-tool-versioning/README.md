@@ -2,6 +2,8 @@
 
 一次工具块变更,到底谁付钱。
 
+> 配套文章:https://blog.csdn.net/qwe86314/article/details/172370628
+
 ## 模块
 
 ```
