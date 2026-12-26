@@ -18,6 +18,7 @@
 | Day 12 | [`day12-tool-rag`](./day12-tool-rag) | 工具集按需加载:工具 RAG + 缓存友好排序 + 变更闸门 + 核心集回本点 | Spring Boot 3.3 · Spring Cloud Gateway · BM25 · Vue 3 · React 18 |
 | Day 13 | [`day13-tool-versioning`](./day13-tool-versioning) | 工具集版本化:链式前缀指纹 + 会话钉版本 + 冻结点纪律 + 墓碑与灰度 · [文章](https://blog.csdn.net/qwe86314/article/details/172370628) | Spring Boot 3.3 · Spring Cloud Gateway · Vue 3 · React 18 |
 | Day 14 | [`day14-version-lifecycle`](./day14-version-lifecycle) | 版本生命周期:会话寿命 + 迁移方式 + 租约回收 + 僵尸版本 · [文章](https://blog.csdn.net/qwe86314/article/details/172949125) | Spring Boot 3.3 · Spring Cloud Gateway · Vue 3 · React 18 |
+| Day 15 | [`day15-migration-reconcile`](./day15-migration-reconcile) | 跨版本迁移的状态对账:交班单 + 到岸三态对账 + 契约适配 + 遗留排空 + epoch 栅栏 · [文章](https://blog.csdn.net/qwe86314/article/details/REPLACE_ARTICLE_ID) | Spring Boot 3.3 · Spring Cloud Gateway · Vue 3 · React 18 |
 
 ## 为什么不用现成框架
 
@@ -57,6 +58,32 @@ java -jar agent-service/target/agent-service-1.0.0.jar         # :8081
 java -jar gateway/target/gateway-1.0.0.jar                     # :8080(会话改版本直接 409)
 cd web-vue && npm i && npm run dev                             # :5173(四张表 + 前缀查看器)
 cd web-react && npm i && npm run dev                           # :5174
+```
+
+### Day 15 · migration-reconcile
+
+```
+v1 会话要搬到 v2,手里还攥着一笔"扣了款、没回执"的调用
+  ① 交班单 ──▶ 在途操作(原键 + 参数 + 契约指纹)+ 资源水线 + sha256
+  ② 到岸对账 ─▶ 先查账本:APPLIED 回写 / NOT_APPLIED 才放 / UNKNOWN 挂起
+  ③ 契约漂移 ─▶ 单位换算走适配器;工具下线走旧契约排空通道
+  ④ 单一归属 ─▶ 会话槽位 epoch 抢占:同一个移交只认一个恢复者
+```
+
+- 五档配置 × 七类在途场景,2,100 次迁移:14.3% → 42.9% → 57.1% → 85.7% → 100%
+- 只带清单不查账(C1)救得了已生效的(通道级原键去重),救不了台账丢失、单位漂移、下线工具
+- 台账记录丢了(S4)还能救:交班单带"资源水线",拿业务单号回查支付通道
+- 同名同参、语义翻转连 schema 指纹都看不见,只能靠语义版本号 + 回归用例
+- 31 个用例把每一条结论钉死:`mvn -o -pl reconcile-core test`
+
+```bash
+cd day15-migration-reconcile
+mvn -o -pl reconcile-core test                                # 四张表 + 31 个用例
+mvn -o -q -DskipTests package
+java -jar agent-service/target/agent-service-1.0.0.jar        # :8081
+java -jar gateway/target/gateway-1.0.0.jar                    # :8080(脏会话 409 交班单 / 重复认领 409 fenced)
+cd web-vue && npm i && npm run dev                            # :5173(四张表 + 交互回放)
+cd web-react && npm i && npm run dev                          # :5174
 ```
 
 ## 各篇速览(续)
@@ -358,6 +385,7 @@ cd web-react && npm run dev                               # :5174(React)
 - [x] Day 12 工具集按需加载:工具 RAG、选错代价、工具集变化如何不破缓存
 - [x] Day 13 工具集版本化:链式前缀指纹、钉版本、冻结点、墓碑与灰度
 - [x] Day 14 版本生命周期:会话寿命、迁移方式、租约回收、僵尸版本与 410 迁移
+- [x] Day 15 跨版本迁移的状态对账:交班单、到岸三态对账、契约适配、遗留排空与 epoch 栅栏
 
 ## License
 

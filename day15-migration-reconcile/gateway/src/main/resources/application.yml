@@ -1,0 +1,15 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: reconcile-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: reconcile-agent
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/**
+logging:
+  level:
+    root: WARN
