@@ -18,7 +18,7 @@
 | Day 12 | [`day12-tool-rag`](./day12-tool-rag) | 工具集按需加载:工具 RAG + 缓存友好排序 + 变更闸门 + 核心集回本点 | Spring Boot 3.3 · Spring Cloud Gateway · BM25 · Vue 3 · React 18 |
 | Day 13 | [`day13-tool-versioning`](./day13-tool-versioning) | 工具集版本化:链式前缀指纹 + 会话钉版本 + 冻结点纪律 + 墓碑与灰度 · [文章](https://blog.csdn.net/qwe86314/article/details/172370628) | Spring Boot 3.3 · Spring Cloud Gateway · Vue 3 · React 18 |
 | Day 14 | [`day14-version-lifecycle`](./day14-version-lifecycle) | 版本生命周期:会话寿命 + 迁移方式 + 租约回收 + 僵尸版本 · [文章](https://blog.csdn.net/qwe86314/article/details/172949125) | Spring Boot 3.3 · Spring Cloud Gateway · Vue 3 · React 18 |
-| Day 15 | [`day15-migration-reconcile`](./day15-migration-reconcile) | 跨版本迁移的状态对账:交班单 + 到岸三态对账 + 契约适配 + 遗留排空 + epoch 栅栏 · [文章](https://blog.csdn.net/qwe86314/article/details/REPLACE_ARTICLE_ID) | Spring Boot 3.3 · Spring Cloud Gateway · Vue 3 · React 18 |
+| Day 15 | [`day15-migration-reconcile`](./day15-migration-reconcile) | 跨版本迁移的状态对账:交班单 + 到岸三态对账 + 契约适配 + 遗留排空 + epoch 栅栏 · [文章](https://blog.csdn.net/qwe86314/article/details/173102258) | Spring Boot 3.3 · Spring Cloud Gateway · Vue 3 · React 18 |
 
 ## 为什么不用现成框架
 
