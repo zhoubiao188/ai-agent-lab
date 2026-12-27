@@ -1,0 +1,8 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: drain-close-agent
+logging:
+  level:
+    root: WARN

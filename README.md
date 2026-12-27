@@ -19,6 +19,7 @@
 | Day 13 | [`day13-tool-versioning`](./day13-tool-versioning) | 工具集版本化:链式前缀指纹 + 会话钉版本 + 冻结点纪律 + 墓碑与灰度 · [文章](https://blog.csdn.net/qwe86314/article/details/172370628) | Spring Boot 3.3 · Spring Cloud Gateway · Vue 3 · React 18 |
 | Day 14 | [`day14-version-lifecycle`](./day14-version-lifecycle) | 版本生命周期:会话寿命 + 迁移方式 + 租约回收 + 僵尸版本 · [文章](https://blog.csdn.net/qwe86314/article/details/172949125) | Spring Boot 3.3 · Spring Cloud Gateway · Vue 3 · React 18 |
 | Day 15 | [`day15-migration-reconcile`](./day15-migration-reconcile) | 跨版本迁移的状态对账:交班单 + 到岸三态对账 + 契约适配 + 遗留排空 + epoch 栅栏 · [文章](https://blog.csdn.net/qwe86314/article/details/173102258) | Spring Boot 3.3 · Spring Cloud Gateway · Vue 3 · React 18 |
+| Day 16 | [`day16-drain-close`](./day16-drain-close) | 遗留排空通道什么时候能关:判空口径 + 封口 + 静默窗与逐笔销账 + 墓碑保留期 | Spring Boot 3.3 · Spring Cloud Gateway · Vue 3 · React 18 |
 
 ## 为什么不用现成框架
 
@@ -82,6 +83,36 @@ mvn -o -pl reconcile-core test                                # 四张表 + 31 �
 mvn -o -q -DskipTests package
 java -jar agent-service/target/agent-service-1.0.0.jar        # :8081
 java -jar gateway/target/gateway-1.0.0.jar                    # :8080(脏会话 409 交班单 / 重复认领 409 fenced)
+cd web-vue && npm i && npm run dev                            # :5173(四张表 + 交互回放)
+cd web-react && npm i && npm run dev                          # :5174
+```
+
+### Day 16 · drain-close
+
+```
+封口 t=0,还有一笔"最后的在途调用"
+  G0 队列判空       ──▶ queue.size()==0          误关 88.0%
+  G1 + 在途租约     ──▶ 租约表归零               误关 63.0%
+  G2 + 等回调归零   ──▶ 回调永久丢失就永远不关    误关 41.0% + 挂死 1.9%
+  G3 + 对账重查两次 ──▶ 查无此单判失败            误关 19.4%
+  G4 逐笔销账       ──▶ 无凭据就同键重放          误关 10.0%(只剩账外),4.3 分钟
+  G5 + 写前意图     ──▶ 账外不可能存在 + 24h 静默 0 误关,1.0 天
+```
+
+- 六档判空口径 × 1,000 个待回收版本:误关 880 → 630 → 410(+19 挂死) → 194 → 100 → 0
+- 队列为空 ≠ 排空:租约过期 ≠ 停了(僵尸)、回调会永久丢失、对账重查是赌时间
+- 逐笔销账不是更慢是更快:平均 4.3 分钟,比等回调(20.6 分钟)、重查两次(1.8 小时)都短
+- 先封口再排空:不封口 22.6% 的版本 30 天排不空;宽限 24 小时平均多持有 5.6 倍
+- 静默窗从 1h 拉到 30 天(误关 25.6% → 0),逐笔销账 + 写前意图 24 小时就到 0
+- 墓碑:关完就删 2,476 笔残余全 404;留 365 天仍剩 147 笔审计回查,回调与重试已清零
+- 24 个用例把每一条结论钉死:`mvn -o -pl close-core test`
+
+```bash
+cd day16-drain-close
+mvn -o -pl close-core test                                    # 四张表 + 24 个用例
+mvn -o -q -DskipTests package
+java -jar agent-service/target/agent-service-1.0.0.jar        # :8081
+java -jar gateway/target/gateway-1.0.0.jar                    # :8080(封口 410 / 未排空 409 / 墓碑 410 / 删墓碑 404)
 cd web-vue && npm i && npm run dev                            # :5173(四张表 + 交互回放)
 cd web-react && npm i && npm run dev                          # :5174
 ```
@@ -386,6 +417,7 @@ cd web-react && npm run dev                               # :5174(React)
 - [x] Day 13 工具集版本化:链式前缀指纹、钉版本、冻结点、墓碑与灰度
 - [x] Day 14 版本生命周期:会话寿命、迁移方式、租约回收、僵尸版本与 410 迁移
 - [x] Day 15 跨版本迁移的状态对账:交班单、到岸三态对账、契约适配、遗留排空与 epoch 栅栏
+- [x] Day 16 排空通道什么时候能关:六档判空口径、封口策略、静默窗与逐笔销账、墓碑保留期
 
 ## License
 

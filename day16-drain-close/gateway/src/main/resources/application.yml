@@ -1,0 +1,15 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: drain-close-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: drain-close-agent
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/**
+logging:
+  level:
+    root: WARN
