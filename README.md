@@ -20,7 +20,7 @@
 | Day 14 | [`day14-version-lifecycle`](./day14-version-lifecycle) | 版本生命周期:会话寿命 + 迁移方式 + 租约回收 + 僵尸版本 · [文章](https://blog.csdn.net/qwe86314/article/details/172949125) | Spring Boot 3.3 · Spring Cloud Gateway · Vue 3 · React 18 |
 | Day 15 | [`day15-migration-reconcile`](./day15-migration-reconcile) | 跨版本迁移的状态对账:交班单 + 到岸三态对账 + 契约适配 + 遗留排空 + epoch 栅栏 · [文章](https://blog.csdn.net/qwe86314/article/details/173102258) | Spring Boot 3.3 · Spring Cloud Gateway · Vue 3 · React 18 |
 | Day 16 | [`day16-drain-close`](./day16-drain-close) | 遗留排空通道什么时候能关:判空口径 + 封口 + 静默窗与逐笔销账 + 墓碑保留期 · [文章](https://blog.csdn.net/qwe86314/article/details/173151136) | Spring Boot 3.3 · Spring Cloud Gateway · Vue 3 · React 18 |
-| Day 17 | [`day17-rollback`](./day17-rollback) | 退款 Agent 的回滚窗口、逐会话决策与派单竞争 · [文章](./day17-rollback/docs/article-day17-csdn.md) | Spring Boot 3.5 · Spring Cloud Gateway · Vue 3 · React 18 |
+| Day 17 | [`day17-rollback`](./day17-rollback) | 退款 Agent 的回滚窗口、逐会话决策与派单竞争 · [文章](https://blog.csdn.net/qwe86314/article/details/173252842) | Spring Boot 3.5 · Spring Cloud Gateway · Vue 3 · React 18 |
 
 ## 为什么不用现成框架
 

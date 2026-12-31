@@ -1,6 +1,6 @@
 # Day 17 · 退款 Agent 回滚演练
 
-[文章与案例推导](docs/article-day17-csdn.md)
+[CSDN 原文](https://blog.csdn.net/qwe86314/article/details/173252842) · [文章与案例推导](docs/article-day17-csdn.md)
 
 用 7 个固定会话演练版本回切。虚拟时钟从发布时刻起算，单位为分钟。单进程内存演示，每次请求独立，不需要模型密钥或支付账户。没有外部资金操作。
 
