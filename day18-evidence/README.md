@@ -1,6 +1,6 @@
 # Day 18 · 退款 Agent 乱序对账
 
-[文章与实验推导](docs/article-day18-csdn.md)
+[CSDN 原文](https://blog.csdn.net/qwe86314/article/details/173344030) · [文章与实验推导](docs/article-day18-csdn.md)
 
 离线模拟 R-731 的查单与回调。Spring Boot 3.5.16、Spring Cloud 2025.0.3、H2 内存库、Vue 3 与 React 18。规则输出下一步动作，无外部模型调用、支付或消息发送。每次回放创建独立的临时行，演练结束后清除。
 
