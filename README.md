@@ -21,6 +21,7 @@
 | Day 15 | [`day15-migration-reconcile`](./day15-migration-reconcile) | 跨版本迁移的状态对账:交班单 + 到岸三态对账 + 契约适配 + 遗留排空 + epoch 栅栏 · [文章](https://blog.csdn.net/qwe86314/article/details/173102258) | Spring Boot 3.3 · Spring Cloud Gateway · Vue 3 · React 18 |
 | Day 16 | [`day16-drain-close`](./day16-drain-close) | 遗留排空通道什么时候能关:判空口径 + 封口 + 静默窗与逐笔销账 + 墓碑保留期 · [文章](https://blog.csdn.net/qwe86314/article/details/173151136) | Spring Boot 3.3 · Spring Cloud Gateway · Vue 3 · React 18 |
 | Day 17 | [`day17-rollback`](./day17-rollback) | 退款 Agent 的回滚窗口、逐会话决策与派单竞争 · [文章](https://blog.csdn.net/qwe86314/article/details/173252842) | Spring Boot 3.5 · Spring Cloud Gateway · Vue 3 · React 18 |
+| Day 18 | [`day18-evidence`](./day18-evidence) | 退款回调与查单乱序、证据合并和行锁并发实验 · [文章](./day18-evidence/docs/article-day18-csdn.md) | Spring Boot 3.5 · Spring Cloud Gateway · H2 · Vue 3 · React 18 |
 
 ## 为什么不用现成框架
 
@@ -420,6 +421,7 @@ cd web-react && npm run dev                               # :5174(React)
 - [x] Day 15 跨版本迁移的状态对账:交班单、到岸三态对账、契约适配、遗留排空与 epoch 栅栏
 - [x] Day 16 排空通道什么时候能关:六档判空口径、封口策略、静默窗与逐笔销账、墓碑保留期
 - [x] Day 17 回滚窗口：截止时间、状态兼容性、在途退款对账与并发回放
+- [x] Day 18 退款对账：乱序回执、终态冲突和并发合并
 
 ## License
 

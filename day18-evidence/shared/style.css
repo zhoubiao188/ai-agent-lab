@@ -1,0 +1,35 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f3f6fa;
+  color: #162d45;
+  font: 16px/1.6 Inter, "PingFang SC", sans-serif;
+}
+main { width: min(960px, 92%); margin: 6vh auto; }
+header, section, nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+header { justify-content: space-between; padding-bottom: 12px; border-bottom: 2px solid #176c68; }
+header strong { font-size: 24px; color: #116560; }
+h1 { font-size: clamp(24px, 4vw, 36px); margin: 30px 0 6px; }
+p { margin: 0 0 20px; color: #526379; }
+button {
+  font: inherit;
+  padding: 8px 14px;
+  border: 1px solid #b3c8d4;
+  background: white;
+  color: #174e66;
+  border-radius: 8px;
+  cursor: pointer;
+}
+button:hover:enabled { background: #def6f1; border-color: #12695f; }
+button:disabled { opacity: .5; cursor: default; }
+nav { margin: 36px 0 12px; }
+nav strong { margin-right: auto; }
+nav button { background: #173e57; color: white; border: 0; font-size: 14px; }
+nav button:hover:enabled { background: #12695f; }
+.table { overflow: auto; background: white; border: 1px solid #dbe4ee; border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; text-align: left; white-space: nowrap; }
+th, td { padding: 14px 16px; border-bottom: 1px solid #e6ecf0; }
+th { background: #e7eff5; font-size: 14px; }
+.diff { color: #943018; background: #fff3e7; }
+.PAID { color: #07604c; font-weight: 700; }
+.REVIEW { color: #98254a; font-weight: 700; }
